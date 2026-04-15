@@ -1,0 +1,30 @@
+name: Autograding Tests
+'on':
+- push
+- repository_dispatch
+permissions:
+  checks: write
+  actions: read
+  contents: read
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-classroom[bot]'
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    - name: Validação de Regras de Negócio (JUnit)
+      id: validacao-de-regras-de-negocio-junit
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: Validação de Regras de Negócio (JUnit)
+        setup-command: chmod +x gradlew
+        command: "./gradlew testDebugUnitTest"
+        timeout: 15
+        max-score: 25
+    - name: Autograding Reporter
+      uses: classroom-resources/autograding-grading-reporter@v1
+      env:
+        VALIDACAO-DE-REGRAS-DE-NEGOCIO-JUNIT_RESULTS: "${{steps.validacao-de-regras-de-negocio-junit.outputs.result}}"
+      with:
+        runners: validacao-de-regras-de-negocio-junit
